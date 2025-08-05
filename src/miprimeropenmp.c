@@ -11,27 +11,30 @@ int main() {
     omp_set_num_threads(4); 
 
     
-    #pragma omp parallel
-        printf("Hilo %d activo\n", omp_get_thread_num());
-        suma_hilos += omp_get_thread_num();
+    #pragma omp parallel reduction(+:suma_hilos)
+    {
+        int tid = omp_get_thread_num();
+        printf("Hilo %d activo\n", tid);
+        suma_hilos += tid;
+    }
 
     
     #pragma omp parallel for shared(arreglo)
-    for (i = 0; i <= 100; i++) {
+    for (i = 0; i < 100; i++) {
         arreglo[i] = i * 2;
     }
 
     
-    #pragma omp parallel for
+    #pragma omp parallel for reduction(+:suma_arreglo)
     for (i = 0; i < 100; i++) {
         suma_arreglo += arreglo[i];
     }
 
     
-    #pragma omp parallel for
-    for (i = 0; i < 100; i++) {
-        if (arreglo[i] % 2 == 0) {
-            cantidad_pares++;
+    #pragma omp parallel for reduction(+:cantidad_pares)
+    for (int i = 0; i < 100; ++i) {
+        if ((arreglo[i] & 1) == 0) {
+            cantidad_pares += 1;
         }
     }
 
